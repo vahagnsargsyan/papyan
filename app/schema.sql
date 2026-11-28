@@ -1,10 +1,5 @@
--- Import once with a deployment/admin account, never with the application account.
--- This creates the database and table; the application needs INSERT on the table only.
-CREATE DATABASE IF NOT EXISTS papyan
-    CHARACTER SET utf8mb4
-    COLLATE utf8mb4_unicode_ci;
-
-USE papyan;
+-- Select saleproa_norhachn in phpMyAdmin before importing.
+-- Schema only: no global privileges, credentials or submitted records.
 
 CREATE TABLE IF NOT EXISTS submissions (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,

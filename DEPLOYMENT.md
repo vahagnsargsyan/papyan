@@ -1,69 +1,32 @@
-# Deployment and MySQL setup
+# Deploy the Papyan community form
 
-## 1. Import the database
+## Database import
 
-`app/schema.sql` is a schema-only import file. It creates a database named `papyan` using `utf8mb4`, then creates the `submissions` table. It contains no submitted records, passwords, or database users.
+In cPanel, confirm `saleproa_norhachn` exists and the `saleproa_norhachn` database user is assigned to it. In phpMyAdmin, select **saleproa_norhachn**, then **Import** → `app/schema.sql`. The file creates only the `submissions` table and contains no personal data or credentials. Back up any existing table first: the import does not change an existing schema. The PHP account needs `INSERT` on `submissions`, not schema-management access.
 
-Import it with a MySQL administrator account (which needs permission to create the database):
+The table stores settlement, all three priorities, full name, UTC submission and consent timestamps, and consent version. CAPTCHA and CSRF tokens are not stored.
 
-```sh
-mysql -u root -p < app/schema.sql
-```
+## Configure PHP and CAPTCHA
 
-You can also select and import `app/schema.sql` using phpMyAdmin. If the server operator has already created `papyan`, the script uses that database. Keep this SQL file private to administrators; it is not intended to be downloaded from the website.
+1. Enable `pdo_mysql` and `curl` in the PHP version serving `papyan.yota.am`. Allow outbound HTTPS to Google and ensure PHP cURL can verify Google's TLS certificate.
+2. Register a **reCAPTCHA v2 “I'm not a robot” checkbox** key pair for `papyan.yota.am`. Do not reuse the previously committed CAPTCHA secret. Rotate the database password shared in chat before configuring production.
+3. Prefer setting the following variables in the server's PHP environment. In cPanel, if environment settings are unavailable, first verify `/app/` is denied by Apache or equivalent server rules. Then copy `app/config.local.example.php` to `app/config.local.php` on the server and fill in its values there. Do not commit or share this file. Set restrictive permissions readable by the serving PHP account. Environment variables override the file, including explicitly empty values.
 
-The table stores the settlement, all three priorities, full name, submission time, and consent timestamp/version. reCAPTCHA and CSRF tokens are deliberately not stored.
-
-## 2. Create a restricted application database account
-
-Use a unique, long password and run these statements as a MySQL administrator, replacing the example account/host as appropriate:
-
-```sql
-CREATE USER 'papyan_app'@'localhost' IDENTIFIED BY 'REPLACE_WITH_A_LONG_RANDOM_PASSWORD';
-CREATE USER 'papyan_app'@'127.0.0.1' IDENTIFIED BY 'REPLACE_WITH_THE_SAME_LONG_RANDOM_PASSWORD';
-GRANT INSERT ON papyan.submissions TO 'papyan_app'@'localhost';
-GRANT INSERT ON papyan.submissions TO 'papyan_app'@'127.0.0.1';
-FLUSH PRIVILEGES;
-```
-
-The app defaults to `127.0.0.1` and uses TCP. Creating both local account host variants covers MySQL configurations that resolve the loopback IP to `localhost` and those that retain `127.0.0.1`. If PHP runs on a different host, create/grant the account for the application server's source host instead and configure the MySQL network/firewall accordingly. The application only inserts submissions; it does not need schema-management permissions.
-
-## 3. Configure PHP and reCAPTCHA
-
-Set these server-side environment variables for the PHP/Apache process. Do not put production credentials in this repository, a web-accessible file, or a public issue/log. The checked-in `app/config.php` reads these values and leaves form submissions disabled until all required settings are present.
-
-| Variable | Required value |
+| Setting | Production value |
 | --- | --- |
-| `PAPYAN_DB_HOST` | MySQL hostname (defaults to `127.0.0.1`) |
-| `PAPYAN_DB_PORT` | MySQL port (defaults to `3306`) |
-| `PAPYAN_DB_NAME` | `papyan` |
-| `PAPYAN_DB_USER` | Restricted application account created above |
-| `PAPYAN_DB_PASSWORD` | That account's password |
-| `PAPYAN_RECAPTCHA_SITE_KEY` | reCAPTCHA v2 site key for this site |
-| `PAPYAN_RECAPTCHA_SECRET_KEY` | Matching reCAPTCHA v2 secret key |
-| `PAPYAN_RECAPTCHA_HOSTNAMES` | Comma-separated exact hostnames configured for the key, e.g. `norhachn.yota.am` |
+| `PAPYAN_DB_HOST` | Hosting provider's MySQL host (example: `localhost`) |
+| `PAPYAN_DB_PORT` | Optional; defaults to `3306` |
+| `PAPYAN_DB_NAME` | `saleproa_norhachn` |
+| `PAPYAN_DB_USER` | `saleproa_norhachn` |
+| `PAPYAN_DB_PASSWORD` | Newly rotated password |
+| `PAPYAN_RECAPTCHA_SITE_KEY` | New v2 checkbox site key |
+| `PAPYAN_RECAPTCHA_SECRET_KEY` | Matching secret, server-only |
+| `PAPYAN_RECAPTCHA_HOSTNAMES` | `papyan.yota.am` (default); exact comma-separated hostnames if needed |
 
-For XAMPP on Windows, set the values in the Apache configuration or the environment used to launch Apache, then restart Apache. Example Apache `SetEnv` directives (replace every placeholder; do not copy the password text literally):
+Deploy the root and `app/` `.htaccess` files. Verify a harmless test file inside `app/` returns 403 or 404 over HTTPS, then remove it. Keep `.git`, credentials and logs out of the document root where possible; verify `/error_log` is inaccessible and move PHP error logging to a private location. Never enable public PHP error display.
 
-```apache
-SetEnv PAPYAN_DB_HOST "127.0.0.1"
-SetEnv PAPYAN_DB_PORT "3306"
-SetEnv PAPYAN_DB_NAME "papyan"
-SetEnv PAPYAN_DB_USER "papyan_app"
-SetEnv PAPYAN_DB_PASSWORD "REPLACE_WITH_A_LONG_RANDOM_PASSWORD"
-SetEnv PAPYAN_RECAPTCHA_SITE_KEY "REPLACE_WITH_SITE_KEY"
-SetEnv PAPYAN_RECAPTCHA_SECRET_KEY "REPLACE_WITH_SECRET_KEY"
-SetEnv PAPYAN_RECAPTCHA_HOSTNAMES "norhachn.yota.am"
-```
+## Verify
 
-Place those directives in a server-side Apache configuration file with restricted filesystem permissions, not in the repository. Enable the required PHP extensions `pdo_mysql` and `curl`; PHP cURL must trust the system CA certificates so HTTPS verification to Google's reCAPTCHA endpoint succeeds.
-
-**Rotate the previously committed reCAPTCHA secret before deployment.** It was present in the repository's tracked config, so treat it as exposed. Create/rotate the key pair in the reCAPTCHA provider console, configure its site domains, and set the new site key and secret only in the server environment. The configured hostnames must exactly match the hostname returned by Google's verification response; the server rejects mismatches and invalid/failed checks.
-
-## 4. Verify before opening submissions
-
-- Confirm Apache is serving the updated site over HTTPS and the form is enabled.
-- Submit a test response using a valid reCAPTCHA on an allowed staging hostname.
-- Confirm one row is added to `papyan.submissions`, including all three priorities and the consent metadata, and that Armenian text is intact.
-- Confirm invalid or absent CAPTCHA responses, invalid form values, and database failures do not save a row.
-- Remove test records using an administrator account before opening the form to real submissions, following the site's retention/privacy policy.
+- A disabled submit button with no widget means PHP did not see valid-looking settings or a required extension. Check the **web** PHP runtime without printing credentials; CLI PHP can use different settings.
+- If the widget renders but reports an invalid domain or key type, check the Google site's v2 checkbox key and domain registration. If it renders but submission rejects a completed challenge, check the matching secret, exact expected hostname and outbound TLS access.
+- Submit one synthetic Armenian response in a controlled test; inspect exactly one row with all fields in phpMyAdmin. A missing or failed CAPTCHA or invalid form input must not insert a row. Refresh after success must not create another row. Remove the synthetic row after verification.
