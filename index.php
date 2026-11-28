@@ -33,7 +33,7 @@ function invalid_attributes(string $key): string {
     <meta name="description" content="Մասնակցեք համայնքի զարգացման ծրագրի ձևավորմանը։ Ներկայացրեք Ձեր բնակավայրի երեք առաջնահերթ հիմնախնդիրները։">
     <meta name="theme-color" content="#102d70">
     <title><?= e($campaignTitle) ?> — <?= e($candidateName) ?></title>
-    <link rel="stylesheet" href="assets/styles.css">
+    <link rel="stylesheet" href="assets/styles.css?ih=2333">
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
     <?php if ($formReady): ?>
     <script src="https://www.google.com/recaptcha/api.js" async defer></script>
@@ -91,7 +91,7 @@ function invalid_attributes(string $key): string {
           <li><strong>Սպառնալիքներ՝</strong> արտագաղթ, տնտեսական տատանումներ, բնակլիմայական և արտակարգ իրավիճակների ռիսկեր։</li>
         </ul>
 
-        <table>
+        <table class="mobile-none">
           <thead>
             <tr>
               <th>Ծրագրի ուղղություն</th>
