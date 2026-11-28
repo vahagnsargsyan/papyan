@@ -7,18 +7,27 @@ if (!defined('COMMUNITY_APP')) {
     exit;
 }
 
-// Deployment placeholders only. Keep this file protected by the app access rules.
+$environmentValue = static function (string $name, string $default = ''): string {
+    $value = getenv($name);
+    return $value === false ? $default : $value;
+};
+
+$recaptchaHostnames = array_values(array_filter(
+    array_map('trim', explode(',', $environmentValue('PAPYAN_RECAPTCHA_HOSTNAMES'))),
+    static fn (string $hostname): bool => $hostname !== ''
+));
+
 return [
     'database' => [
-        'host' => '127.0.0.1',
-        'port' => 3306,
-        'name' => '',
-        'username' => '',
-        'password' => '',
+        'host' => $environmentValue('PAPYAN_DB_HOST', '127.0.0.1'),
+        'port' => $environmentValue('PAPYAN_DB_PORT', '3306'),
+        'name' => $environmentValue('PAPYAN_DB_NAME'),
+        'username' => $environmentValue('PAPYAN_DB_USER'),
+        'password' => $environmentValue('PAPYAN_DB_PASSWORD'),
     ],
     'recaptcha' => [
-        'site_key' => '6LfD_y8uAAAAAItMzMQ2CVFOB-HIC0AstI5Lalwl',
-        'secret_key' => '6LfD_y8uAAAAAOilhMAOofufY-MpJ2WqeXY1o6ru',
-        'allowed_hostnames' => ['norhachn.yota.am'],
+        'site_key' => $environmentValue('PAPYAN_RECAPTCHA_SITE_KEY'),
+        'secret_key' => $environmentValue('PAPYAN_RECAPTCHA_SECRET_KEY'),
+        'allowed_hostnames' => $recaptchaHostnames,
     ],
 ];

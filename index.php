@@ -85,7 +85,7 @@ function invalid_attributes(string $key): string {
             <?php if ($errors): ?>
             <div class="notice notice-error" role="alert" tabindex="-1"><strong>Խնդրում ենք ստուգել լրացված տվյալները։</strong><ul><?php foreach ($errors as $key => $message): ?><li><?php if ($key !== 'form'): ?><a href="#<?= e($key) ?>"><?= e($message) ?></a><?php else: ?><?= e($message) ?><?php endif; ?></li><?php endforeach; ?></ul></div>
             <?php endif; ?>
-            <form method="post" action="mailto:info@yota.am" accept-charset="UTF-8">
+            <form method="post" action="submit.php" accept-charset="UTF-8">
                 <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                 <div class="honeypot" aria-hidden="true"><label for="website">Leave this field empty</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
                 <div class="field"><label for="settlement">Բնակավայր <span class="required-star">*</span></label><input type="text" id="settlement" name="settlement" placeholder="Նշեք քաղաքը կամ գյուղը" maxlength="120" autocomplete="address-level2" value="<?= old_value('settlement') ?>" required<?= invalid_attributes('settlement') ?>><?php field_error('settlement'); ?></div>
