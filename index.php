@@ -32,7 +32,7 @@ function invalid_attributes(string $key): string {
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Մասնակցեք համայնքի զարգացման ծրագրի ձևավորմանը։ Ներկայացրեք Ձեր բնակավայրի երեք առաջնահերթ հիմնախնդիրները։">
     <meta name="theme-color" content="#102d70">
-    <title><?= e($campaignTitle) ?> — <?= e($candidateName) ?></title>
+    <title>ՎԱՐԴԱՆ ՊԱՊՅԱՆ — ՆՈՐ ՀԱՃՆ ՀԱՄԱՅՆՔ</title>
     <link rel="stylesheet" href="assets/styles.css?ih=2333">
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
     <?php if ($formReady): ?>
