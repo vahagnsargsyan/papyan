@@ -46,6 +46,9 @@ function invalid_attributes(string $key): string {
     <nav aria-label="Հիմնական նավարկում"><a href="#approach">Մեր մոտեցումը</a><a href="#participate" class="nav-cta">Ձեր առաջարկը <span aria-hidden="true">↗</span></a></nav>
 </header>
 <main>
+  <section class="hero" aria-labelledby="hero-title">
+    <img src="assets/92.jpg" >
+  </section>
     <section class="hero" aria-labelledby="hero-title">
         <div class="hero-copy">
             <!--<p class="eyebrow"><span class="red-dash" aria-hidden="true"></span> ԺԱՄԱՆԱԿՆ Է</p>-->
