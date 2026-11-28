@@ -1,0 +1,8 @@
+# Apache 2.4+ / compatible LiteSpeed. Upload this hidden file as well.
+Options -Indexes
+DirectoryIndex index.php
+
+# Never expose local instructions, development router, databases or archives.
+<FilesMatch "(?i)(^\.|^README\.md$|^router\.php$|\.(sqlite|sqlite3|db|sql|log|zip|bak)(-.*)?$)">
+    Require all denied
+</FilesMatch>

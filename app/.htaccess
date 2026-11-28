@@ -1,0 +1,2 @@
+# This directory is available to PHP includes, never to HTTP clients.
+Require all denied
