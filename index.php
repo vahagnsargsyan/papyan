@@ -43,7 +43,7 @@ function invalid_attributes(string $key): string {
 <a class="skip-link" href="#participate">Անցնել առաջարկների ձևին</a>
 <header class="site-header">
     <a class="brand" href="./" aria-label="Գլխավոր էջ">
-      <img width="80px" style="max-width: 80px;" src="assets/2.jpg"></a>
+      <img width="80px" style="max-width: 80px;" src="assets/1265.jpg"></a>
     <nav aria-label="Հիմնական նավարկում"><a href="#approach">Մեր մոտեցումը</a><a href="#participate" class="nav-cta">Ձեր առաջարկը <span aria-hidden="true">↗</span></a></nav>
 </header>
 <main>
@@ -51,6 +51,7 @@ function invalid_attributes(string $key): string {
     <section class="hero" aria-labelledby="hero-title">
         <div class="hero-copy">
             <!--<p class="eyebrow"><span class="red-dash" aria-hidden="true"></span> ԺԱՄԱՆԱԿՆ Է</p>-->
+            
             <h1 id="hero-title">ՎԱՐԴԱՆ ՊԱՊՅԱՆ
             <!--<span class="red-dot">։</span><br>ԺԱՄԱՆԱԿՆ<span class="outlined-word"> Է</span><span class="red-dot">։</span>-->
             </h1>
