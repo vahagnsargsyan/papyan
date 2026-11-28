@@ -191,6 +191,13 @@ function invalid_attributes(string $key): string {
         <li><strong>Առողջապահություն․</strong> տեղական առողջապահական ծառայությունների բարելավում, բուժկետների արդիականացում։</li>
       </ul>
     </section>
+        <div class="statement-strip" aria-label="Մեր սկզբունքները">
+      <span>ԺԱՄԱՆԱԿՆ Է</span><i aria-hidden="true">✳</i>
+      <span>ԼՍԵԼ</span><i aria-hidden="true">✳</i>
+      <span>ՔՆՆԱՐԿԵԼ</span>
+      <i aria-hidden="true">✳</i>
+      <span>ՄԻԱՍԻՆ ՓՈԽԵԼ</span>
+    </div>
     <section class="participation-section" id="participate" aria-labelledby="form-title">
         <aside class="participation-intro">
             <p class="eyebrow"><span class="red-dash" aria-hidden="true"></span> ՀԱՄԱՅՆՔԸ ՍԿՍՎՈՒՄ Է ՁԵԶԱՆԻՑ</p>
