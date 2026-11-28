@@ -2,15 +2,7 @@
 
 ## 1. Import the database
 
-`app/schema.sql` is a schema-only import file. It creates a database named `papyan` using `utf8mb4`, then creates the `submissions` table. It contains no submitted records, passwords, or database users.
-
-Import it with a MySQL administrator account (which needs permission to create the database):
-
-```sh
-mysql -u root -p < app/schema.sql
-```
-
-You can also select and import `app/schema.sql` using phpMyAdmin. If the server operator has already created `papyan`, the script uses that database. Keep this SQL file private to administrators; it is not intended to be downloaded from the website.
+In phpMyAdmin, select the existing `saleproa_norhachn` database and import `app/schema.sql`. It creates the `submissions` table using `utf8mb4` without creating or switching databases. It contains no submitted records, passwords, or database users. It will not alter an existing `submissions` table. Keep this SQL file private to administrators.
 
 The table stores the settlement, all three priorities, full name, submission time, and consent timestamp/version. reCAPTCHA and CSRF tokens are deliberately not stored.
 

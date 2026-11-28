@@ -7,9 +7,16 @@ if (!defined('COMMUNITY_APP')) {
     exit;
 }
 
-$environmentValue = static function (string $name, string $default = ''): string {
+$localFile = __DIR__ . '/config.local.php';
+$localValues = is_file($localFile) ? require $localFile : [];
+
+$environmentValue = static function (string $name, string $default = '') use ($localValues): string {
     $value = getenv($name);
-    return $value === false ? $default : $value;
+    if ($value !== false) {
+        return $value;
+    }
+    $local = $localValues[$name] ?? null;
+    return is_string($local) ? $local : $default;
 };
 
 $recaptchaHostnames = array_values(array_filter(
